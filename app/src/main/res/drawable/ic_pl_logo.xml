@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="500"
+    android:viewportHeight="500">
+
+    <!-- Heart Outline / Monogram Base -->
+    <path
+        android:pathData="M250,440 C250,440 60,310 60,185 C60,110 120,60 190,95 C230,115 250,150 250,195 C250,150 270,115 310,95 C380,60 440,110 440,185 C440,310 250,440 250,440 Z"
+        android:strokeColor="#59434B"
+        android:strokeWidth="28"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Letter P -->
+    <path
+        android:pathData="M140,335 L165,225 C165,225 145,215 135,195 C120,165 130,125 165,120 C200,115 235,145 235,195 C235,245 165,245 165,245"
+        android:strokeColor="#59434B"
+        android:strokeWidth="28"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Letter L -->
+    <path
+        android:pathData="M265,185 L235,300 C235,300 275,335 345,280 C365,265 375,250 375,250"
+        android:strokeColor="#59434B"
+        android:strokeWidth="28"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>
