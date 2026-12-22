@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,14 +37,15 @@ fun MemoryCard(memory: Memory, onClick: () -> Unit) {
                 Modifier
                     .size(110.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(SoftPink),
+                    .background(if (memory.photoPath.isBlank()) SoftPink else Color(0xFFF7F7F7)),
                 contentAlignment = Alignment.Center
             ) {
                 if (memory.photoPath.isNotBlank()) {
                     AsyncImage(
                         model = memory.photoPath,
                         contentDescription = memory.title,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
                 } else {
                     Text("♡", fontSize = 40.sp, color = SunsetPink)

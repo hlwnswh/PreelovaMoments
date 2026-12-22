@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -50,24 +51,36 @@ fun MemoryDetailScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(300.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(SoftPink),
-            contentAlignment = Alignment.Center
-        ) {
-            if (memory.photoPath.isNotBlank()) {
+
+        if (memory.photoPath.isNotBlank()) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color.White),
+                contentAlignment = Alignment.Center
+            ) {
                 AsyncImage(
                     model = memory.photoPath,
                     contentDescription = memory.title,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                    contentScale = ContentScale.Fit
                 )
-            } else {
+            }
+        } else {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(SoftPink),
+                contentAlignment = Alignment.Center
+            ) {
                 Text("♡", fontSize = 60.sp, color = SunsetPink)
             }
         }
+
         Spacer(Modifier.height(24.dp))
         Text(
             memory.title,
