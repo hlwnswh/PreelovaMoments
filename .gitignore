@@ -2,3 +2,9 @@
 /.gradle/
 /app/build/
 /build/
+
+# Signing keys & secrets
+*.jks
+*.keystore
+*.p12
+keystore.properties

@@ -6,14 +6,25 @@ plugins {
 
 android {
     namespace = "id.my.byhilwa.preelovamoments"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "id.my.byhilwa.preelovamoments"
+        applicationId = "app.project.prelova"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 
     buildFeatures { compose = true }
