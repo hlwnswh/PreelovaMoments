@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -16,8 +16,8 @@ import id.my.byhilwa.preelovamoments.ui.screens.*
 import id.my.byhilwa.preelovamoments.ui.theme.*
 import id.my.byhilwa.preelovamoments.viewmodel.MemoryViewModel
 
-private enum class Page { HOME, ADD, DETAIL, EDIT }
-private enum class Tab { BERANDA, ARSIP, WISHLIST, RUANG_PRIBADI }
+private enum class Page { HOME, ADD, DETAIL, EDIT, SURPRISE_BOX, RANDOM_QUESTION }
+private enum class Tab { BERANDA, ARSIP, WISHLIST, RAPOR }
 
 @Composable
 fun AppRoot(viewModel: MemoryViewModel) {
@@ -92,10 +92,10 @@ fun AppRoot(viewModel: MemoryViewModel) {
                         )
                     )
                     NavigationBarItem(
-                        selected = currentTab == Tab.RUANG_PRIBADI,
-                        onClick = { currentTab = Tab.RUANG_PRIBADI },
-                        icon = { Icon(Icons.Default.Lock, contentDescription = "Ruang Pribadi") },
-                        label = { Text("Pribadi") },
+                        selected = currentTab == Tab.RAPOR,
+                        onClick = { currentTab = Tab.RAPOR },
+                        icon = { Icon(Icons.Default.Assessment, contentDescription = "Rapor Moments") },
+                        label = { Text("Rapor") },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = SunsetPink,
                             selectedTextColor = SunsetBrown,
@@ -112,22 +112,28 @@ fun AppRoot(viewModel: MemoryViewModel) {
             when (page) {
                 Page.HOME -> {
                     when (currentTab) {
-                        Tab.BERANDA -> HomeScreen(memories, onAdd = { page = Page.ADD }, onOpen = {
-                            selectedId = it
-                            page = Page.DETAIL
-                        })
+                        Tab.BERANDA -> HomeScreen(
+                            memories = memories,
+                            onAdd = { page = Page.ADD },
+                            onOpen = {
+                                selectedId = it
+                                page = Page.DETAIL
+                            },
+                            onOpenSurpriseBox = { page = Page.SURPRISE_BOX },
+                            onOpenRandomQuestion = { page = Page.RANDOM_QUESTION }
+                        )
                         Tab.ARSIP -> ArchiveScreen(memories, onOpen = {
                             selectedId = it
                             page = Page.DETAIL
                         })
                         Tab.WISHLIST -> WishlistScreen(viewModel)
-                        Tab.RUANG_PRIBADI -> PrivateSpaceScreen(viewModel)
+                        Tab.RAPOR -> RaporMomentsScreen(memories)
                     }
                 }
                 Page.ADD -> MemoryEditorScreen(
                     existing = null,
-                    onSave = { title, date, story, photo ->
-                        viewModel.addMemory(title, date, story, photo)
+                    onSave = { title, date, story, photo, category ->
+                        viewModel.addMemory(title, date, story, photo, category)
                         page = Page.HOME
                     },
                     onCancel = { page = Page.HOME }
@@ -150,8 +156,8 @@ fun AppRoot(viewModel: MemoryViewModel) {
                     if (sel != null) {
                         MemoryEditorScreen(
                             existing = sel,
-                            onSave = { title, date, story, photo ->
-                                viewModel.updateMemory(sel.id, title, date, story, photo)
+                            onSave = { title, date, story, photo, category ->
+                                viewModel.updateMemory(sel.id, title, date, story, photo, category)
                                 page = Page.DETAIL
                             },
                             onCancel = { page = Page.DETAIL }
@@ -160,6 +166,19 @@ fun AppRoot(viewModel: MemoryViewModel) {
                         page = Page.HOME
                     }
                 }
+                Page.SURPRISE_BOX -> SurpriseBoxScreen(
+                    memories = memories,
+                    onBack = { page = Page.HOME },
+                    onAddMemory = { page = Page.ADD },
+                    onOpenDetail = {
+                        selectedId = it
+                        page = Page.DETAIL
+                    }
+                )
+                Page.RANDOM_QUESTION -> RandomQuestionBoxScreen(
+                    viewModel = viewModel,
+                    onBack = { page = Page.HOME }
+                )
             }
         }
     }

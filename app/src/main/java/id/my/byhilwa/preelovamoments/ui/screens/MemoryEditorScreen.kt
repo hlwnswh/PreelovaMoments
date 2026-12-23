@@ -20,7 +20,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,15 +32,15 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MemoryEditorScreen(
     existing: Memory?,
-    onSave: (String, String, String, String?) -> Unit,
+    onSave: (title: String, date: String, story: String, photoUri: String?, category: String) -> Unit,
     onCancel: () -> Unit
 ) {
     var title by remember(existing?.id) { mutableStateOf(existing?.title.orEmpty()) }
-    
+
     val defaultDate = remember {
         if (existing != null && existing.date.isNotBlank()) existing.date
         else LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.getDefault()))
@@ -49,7 +48,10 @@ fun MemoryEditorScreen(
     var date by remember(existing?.id) { mutableStateOf(defaultDate) }
     var story by remember(existing?.id) { mutableStateOf(existing?.story.orEmpty()) }
     var selectedPhoto by remember(existing?.id) { mutableStateOf<String?>(null) }
-    
+    var selectedCategory by remember(existing?.id) {
+        mutableStateOf(existing?.category?.ifBlank { Memory.CATEGORY_LAINNYA } ?: Memory.CATEGORY_LAINNYA)
+    }
+
     var showDatePicker by remember { mutableStateOf(false) }
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = System.currentTimeMillis()
@@ -132,6 +134,37 @@ fun MemoryEditorScreen(
             }
         }
 
+        // Category Section
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Kategori Kenangan", color = SunsetBrown, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Memory.ALL_CATEGORIES.forEach { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = cat },
+                        label = { Text(cat, fontWeight = FontWeight.Medium, fontSize = 13.sp) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = SunsetPink,
+                            selectedLabelColor = White,
+                            containerColor = White,
+                            labelColor = SunsetBrown
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selectedCategory == cat,
+                            borderColor = SoftPeach,
+                            selectedBorderColor = SunsetPink
+                        )
+                    )
+                }
+            }
+        }
+
         // Title Section
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Memory Title", color = SunsetBrown, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -208,7 +241,7 @@ fun MemoryEditorScreen(
                 Text("Cancel", fontWeight = FontWeight.Medium)
             }
             Button(
-                onClick = { onSave(title, date, story, selectedPhoto) },
+                onClick = { onSave(title, date, story, selectedPhoto, selectedCategory) },
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = SunsetPink, contentColor = White)

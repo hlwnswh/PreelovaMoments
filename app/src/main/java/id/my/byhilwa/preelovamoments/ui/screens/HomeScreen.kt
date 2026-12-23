@@ -6,15 +6,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,7 +26,13 @@ import id.my.byhilwa.preelovamoments.ui.components.PLHeartLogo
 import id.my.byhilwa.preelovamoments.ui.theme.*
 
 @Composable
-fun HomeScreen(memories: List<Memory>, onAdd: () -> Unit, onOpen: (String) -> Unit) {
+fun HomeScreen(
+    memories: List<Memory>,
+    onAdd: () -> Unit,
+    onOpen: (String) -> Unit,
+    onOpenSurpriseBox: () -> Unit,
+    onOpenRandomQuestion: () -> Unit
+) {
     Column(Modifier.fillMaxSize().background(CloudCream)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
@@ -53,6 +61,8 @@ fun HomeScreen(memories: List<Memory>, onAdd: () -> Unit, onOpen: (String) -> Un
                     }
                 }
             }
+
+            // Hero Banner
             item {
                 Box(
                     Modifier
@@ -76,6 +86,8 @@ fun HomeScreen(memories: List<Memory>, onAdd: () -> Unit, onOpen: (String) -> Un
                     )
                 }
             }
+
+            // Add Memory Button
             item {
                 Button(
                     onClick = onAdd,
@@ -89,6 +101,69 @@ fun HomeScreen(memories: List<Memory>, onAdd: () -> Unit, onOpen: (String) -> Un
                     Text("Add New Memory", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                 }
             }
+
+            // Feature Cards: Surprise Box & Random Question Box
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Surprise Box Card
+                    Card(
+                        onClick = onOpenSurpriseBox,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = White),
+                        elevation = CardDefaults.cardElevation(2.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(SoftPink),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.CardGiftcard, contentDescription = null, tint = SunsetPink, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text("Surprise Box", fontWeight = FontWeight.Bold, color = SunsetBrown, fontSize = 15.sp)
+                            Spacer(Modifier.height(2.dp))
+                            Text("Buka kejutan kenangan acak ♡", color = MutedBrown, fontSize = 12.sp, lineHeight = 16.sp)
+                        }
+                    }
+
+                    // Random Question Box Card
+                    Card(
+                        onClick = onOpenRandomQuestion,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = White),
+                        elevation = CardDefaults.cardElevation(2.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(SoftPeach.copy(alpha = 0.5f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = SunsetPink, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text("Question Box", fontWeight = FontWeight.Bold, color = SunsetBrown, fontSize = 15.sp)
+                            Spacer(Modifier.height(2.dp))
+                            Text("Jawab pertanyaan & abadikan cerita ♡", color = MutedBrown, fontSize = 12.sp, lineHeight = 16.sp)
+                        }
+                    }
+                }
+            }
+
             item {
                 Spacer(Modifier.height(4.dp))
                 Row(
@@ -100,12 +175,13 @@ fun HomeScreen(memories: List<Memory>, onAdd: () -> Unit, onOpen: (String) -> Un
                     Text("${memories.size} memories", fontSize = 13.sp, color = MutedBrown)
                 }
             }
+
             if (memories.isEmpty()) {
                 item {
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 45.dp),
+                            .padding(vertical = 35.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(
@@ -136,6 +212,7 @@ fun HomeScreen(memories: List<Memory>, onAdd: () -> Unit, onOpen: (String) -> Un
                     MemoryCard(memory = memory) { onOpen(memory.id) }
                 }
             }
+
             item {
                 Spacer(Modifier.height(10.dp))
                 Text("Made with love ♡", Modifier.fillMaxWidth(), color = MutedBrown, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

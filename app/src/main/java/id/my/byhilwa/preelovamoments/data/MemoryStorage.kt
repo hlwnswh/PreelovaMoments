@@ -28,13 +28,15 @@ class MemoryStorage(context: Context) {
                     val o = array.getJSONObject(i)
                     val path = o.optString("photoPath")
                     if (path.isBlank() || File(path).exists()) {
+                        val category = o.optString("category", Memory.CATEGORY_LAINNYA)
                         add(Memory(
                             id = o.getString("id"),
                             title = o.getString("title"),
                             date = o.getString("date"),
                             story = o.getString("story"),
                             photoPath = path,
-                            createdAt = o.optLong("createdAt")
+                            createdAt = o.optLong("createdAt"),
+                            category = if (category.isBlank()) Memory.CATEGORY_LAINNYA else category
                         ))
                     }
                 }
@@ -55,6 +57,7 @@ class MemoryStorage(context: Context) {
                 put("story", m.story)
                 put("photoPath", m.photoPath)
                 put("createdAt", m.createdAt)
+                put("category", m.category)
             })
         }
         writeSafely(jsonFile, array.toString(2))

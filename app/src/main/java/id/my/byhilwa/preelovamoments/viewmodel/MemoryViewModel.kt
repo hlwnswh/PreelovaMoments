@@ -79,7 +79,7 @@ class MemoryViewModel(
     }
 
     // Memories
-    fun addMemory(title: String, date: String, story: String, photoUri: String?) {
+    fun addMemory(title: String, date: String, story: String, photoUri: String?, category: String = Memory.CATEGORY_LAINNYA) {
         if (title.isBlank() || date.isBlank()) {
             _error.value = "Judul dan tanggal wajib diisi."
             return
@@ -90,7 +90,7 @@ class MemoryViewModel(
                     val photo = photoUri?.let { storage.copyPhotoFrom(it) }.orEmpty()
                     val item = Memory(
                         UUID.randomUUID().toString(), title.trim(), date.trim(),
-                        story.trim(), photo, System.currentTimeMillis()
+                        story.trim(), photo, System.currentTimeMillis(), category.ifBlank { Memory.CATEGORY_LAINNYA }
                     )
                     val updated = listOf(item) + _memories.value
                     storage.saveAll(updated)
@@ -101,7 +101,7 @@ class MemoryViewModel(
         }
     }
 
-    fun updateMemory(id: String, title: String, date: String, story: String, photoUri: String?) {
+    fun updateMemory(id: String, title: String, date: String, story: String, photoUri: String?, category: String = Memory.CATEGORY_LAINNYA) {
         if (title.isBlank() || date.isBlank()) {
             _error.value = "Judul dan tanggal wajib diisi."
             return
@@ -115,7 +115,8 @@ class MemoryViewModel(
                     val updated = _memories.value.map {
                         if (it.id == id) old.copy(
                             title = title.trim(), date = date.trim(),
-                            story = story.trim(), photoPath = newPhoto
+                            story = story.trim(), photoPath = newPhoto,
+                            category = category.ifBlank { old.category }
                         ) else it
                     }
                     storage.saveAll(updated)
@@ -194,9 +195,8 @@ class MemoryViewModel(
         if (answer.isBlank()) return
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                val existing = _dailyAnswers.value.filterNot { it.date == date }
                 val item = DailyAnswer(UUID.randomUUID().toString(), question, answer.trim(), date, System.currentTimeMillis())
-                val updated = listOf(item) + existing
+                val updated = listOf(item) + _dailyAnswers.value
                 storage.saveDailyAnswers(updated)
                 _dailyAnswers.value = updated
             }
